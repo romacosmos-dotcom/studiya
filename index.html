@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://api.github.com; media-src blob:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><meta name="color-scheme" content="dark">
+<title>Студия</title><link rel="stylesheet" href="stil.css">
+</head><body>
+<main>
+<h1>Студия</h1>
+<section id="kod" hidden><p>Открой на Маке страницу «Телефон» и наведи камеру на код. Это нужно один раз.</p><button id="navesti" class="glavnaya">Навести на код</button></section>
+<section id="proba" hidden><p id="podskazka">Проверяем связь. Выбери любое видео: оно уйдёт на Мак и вернётся сюда.</p>
+<label class="glavnaya" id="vybrat">Выбрать видео<input type="file" id="fayl" accept="video/*"></label></section>
+<section id="hod" hidden><p id="chto" role="status" aria-live="polite"></p><progress id="polosa" max="1" value="0" aria-label="Сколько отправлено"></progress><p id="skolko"></p><button id="inoe" hidden>Не ждать, выбрать другое видео</button></section>
+<section id="itog" hidden><video id="video" controls playsinline></video><dl id="cifry"></dl><button id="eshchyo">Проверить другое видео</button></section>
+<p id="beda" role="alert" hidden></p>
+</main>
+<noscript><p>Открой эту страницу в Telegram.</p></noscript>
+<script type="module" src="stranica.js"></script></body></html>
