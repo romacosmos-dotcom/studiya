@@ -1,10 +1,11 @@
 /* Ящик: как видео и просьбы ходят между телефоном и Маком через закрытую папку на GitHub. Один и тот же код работает на странице и на Маке.
-   Посылка режется на куски, каждый шифруется здесь же (AES-GCM), GitHub хранит только шифр. Ключ есть у телефона и у Мака.
+   Посылка режется на куски, каждый шифруется здесь же (AES-GCM), GitHub хранит только шифр. Ключи есть у телефона и у Мака.
+   Ключей два. Общим закрыта картина студии, её читают все телефоны. Личным каждый телефон закрывает свои просьбы: каким открылась, от того и пришла.
    Ветки ящика: t/<номер> посылка с телефона (просьба или файл), Мак забрал и убрал. s картина студии, её кладёт Мак. p/<номер> оклик телефона: Мак убирает его, значит, он на связи. */
 const slova=new TextEncoder,chitat=new TextDecoder,S=globalThis.crypto.subtle,PREDEL=5e8;
 export const spat=ms=>new Promise(r=>setTimeout(r,ms));
 const vB64=b=>{let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(s)};
-export const razobrat=kod=>{const m=/^Y2\|([\w.-]+\/[\w.-]+)\|(github_pat_\w{20,200})\|([\w-]{43})$/.exec(String(kod).trim());return m&&{repo:m[1],propusk:m[2],klyuch:m[3]}};
+export const razobrat=kod=>{const m=/^Y3\|([\w.-]+\/[\w.-]+)\|(github_pat_\w{20,200})\|([\w-]{43})\|([\w-]{43})\|(\w{2,20})$/.exec(String(kod).trim());return m&&{repo:m[1],propusk:m[2],klyuch:m[3],lichnyy:m[4],kto:m[5]}};
 export const klyuch=k=>S.importKey('raw',Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0)),'AES-GCM',false,['encrypt','decrypt']);
 /* К шифру привязано, что это за кусок и чей: подменить, переставить или потерять кусок незаметно нельзя. */
 const metka=(kuda,id,chto)=>slova.encode(`yashchik1|${kuda}|${id}|${chto}`);
@@ -63,12 +64,14 @@ export{fayl,vB64};
 export const vetki=async(zapros,p)=>new Map((await uporno(()=>zapros('GET','git/matching-refs/heads/'),p)).map(r=>[r.ref.slice(11),r.object.sha]));
 export const posylki=(v,kuda)=>[...v].filter(([i])=>new RegExp(`^${kuda}/[0-9a-f]{16}$`).test(i)).map(([i,sha])=>({id:i.slice(kuda.length+1),sha}));
 export const lezhit=async(zapros,kuda)=>posylki(await vetki(zapros),kuda);
-export async function otkrytOpis({zapros,k,kuda,id,sha}){
+/* lyudi: [{kto,k}], чьим ключом откроется, того и посылка. Её куски закрыты тем же ключом, он возвращается вместе с описанием. */
+export async function otkrytOpis({zapros,k,lyudi=[{k}],kuda,id,sha}){
   const c=await uporno(()=>zapros('GET',`git/commits/${sha}`)),d=Object.fromEntries((await uporno(()=>zapros('GET',`git/trees/${c.tree.sha}`))).tree.map(x=>[x.path,x.sha]));
   if(!d.opis)throw new Oshibka('Посылка без описания');
-  const o=JSON.parse(chitat.decode(await otkryt(k,await uporno(()=>zapros('GET',`git/blobs/${d.opis}`,null,true)),metka(kuda,id,'opis'))));
+  const b=await uporno(()=>zapros('GET',`git/blobs/${d.opis}`,null,true));let t,chey;for(const x of lyudi)try{t=await otkryt(x.k,b,metka(kuda,id,'opis'));chey=x;break}catch{}
+  if(!chey)throw new Oshibka('Посылка не открылась ни одним ключом');const o=JSON.parse(chitat.decode(t));
   if(!Number.isInteger(o.kuskov)||o.kuskov<0||o.kuskov>300||!(o.razmer>=0&&o.razmer<=PREDEL))throw new Oshibka('Посылка больше, чем можно');
-  return{...o,id,kuski:Array.from({length:o.kuskov},(_,i)=>{const s=d[imyaKuska(i)];if(!s)throw new Oshibka('В посылке не хватает кусков');return s})}}
+  return{...o,id,kto:chey.kto,k:chey.k,kuski:Array.from({length:o.kuskov},(_,i)=>{const s=d[imyaKuska(i)];if(!s)throw new Oshibka('В посылке не хватает кусков');return s})}}
 /* Забрать файл: куски приходят в polozhit по порядку, в конце сверяются размер и отпечаток. shifr(sha) достаёт закрытый кусок, если он уже есть на телефоне. */
 export const izYashchika=(zapros,net)=>sha=>uporno(()=>zapros('GET',`git/blobs/${sha}`,null,true),{net});
 export async function zabrat({zapros,k,kuda,o,polozhit,hod=()=>{},net,shifr=izYashchika(zapros,net)}){

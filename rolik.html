@@ -4,14 +4,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://api.github.com; img-src blob:; media-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><meta name="color-scheme" content="dark">
 <title>Окно монтажа</title>
-<link rel="stylesheet" href="okno.css?v=cfb6acd2">
+<link rel="stylesheet" href="okno.css?v=df96e894">
 </head>
 <body>
 <main id="okno">
   <nav id="sceny" aria-label="Сцены"></nav>
 
   <section id="razgovor" class="panel" aria-label="Разговор о монтаже">
-    <header><a id="domoy" href="./" aria-label="Все ролики">‹</a><h1 id="imya"></h1><select id="vybor" aria-label="Какой ролик открыт" hidden></select><p id="stil"></p><button id="skachat" type="button" hidden>Скачать</button><span id="claude" role="status"></span></header>
+    <header><a id="domoy" href="./" aria-label="Все ролики">‹</a><h1 id="imya"></h1><select id="vybor" aria-label="Какой ролик открыт" hidden></select><p id="stil"></p><p id="chey" hidden></p><button id="skachat" type="button" hidden>Скачать</button><span id="claude" role="status"></span></header>
     <div id="temp" hidden><span id="tempI">Темп</span><div id="tempy" class="tempy" role="group" aria-labelledby="tempI"></div>
       <div id="smena" hidden><p id="smenaT"></p><button id="sdelat" type="button">Сделать план</button></div></div>
     <div id="lenta" tabindex="0"></div>
@@ -44,5 +44,5 @@
   </section>
 </main>
 <p id="beda" role="alert" hidden></p>
-<script type="module" src="svyaz.js?v=cfb6acd2"></script><script type="module" src="okno.js?v=cfb6acd2"></script>
+<script type="module" src="svyaz.js?v=df96e894"></script><script defer src="obshchee.js?v=df96e894"></script><script type="module" src="okno.js?v=df96e894"></script>
 </body></html>

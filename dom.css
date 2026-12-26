@@ -56,7 +56,7 @@ input::placeholder,textarea::placeholder{color:#8d8384}
 .rolik .oblozhka:empty{display:grid;place-items:center}.rolik .oblozhka:empty::after{content:'';width:8px;height:8px;border-radius:50%;background:#5b5153}.rolik.rabotaet .oblozhka:empty::after{background:var(--krasn);box-shadow:0 0 0 4px rgba(227,32,63,.25)}
 .rolik .o{min-width:0}.rolik b,.rolik small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rolik b{font-weight:600;line-height:1.35}.rolik small{font-size:13px;color:var(--tihiy)}
 .rolik time{font-size:13px;color:var(--tihiy);font-variant-numeric:tabular-nums;white-space:nowrap}
-.rolik .sost{color:var(--tekst)}.rolik.zhdet .sost,.rolik.oshibka .sost{color:var(--krasn2)}
+.rolik .sost{color:var(--tekst)}.rolik.zhdet .sost,.rolik.oshibka .sost{color:var(--krasn2)}.rolik .sost.tihiy{color:var(--tihiy)}
 
 /* ---------- ход работы и план ---------- */
 #hod{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px;align-items:start}
@@ -102,6 +102,13 @@ input::placeholder,textarea::placeholder{color:#8d8384}
   input,textarea{font-size:16px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---------- просьба, которая ждёт нажатия владельца ---------- */
+#zhdut{display:flex;flex-direction:column;gap:10px;margin-bottom:8px}
+.zapusk{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:14px 16px;border-radius:12px;background:#24191b;border:1px solid #5a2d35}
+.zapusk>div:first-child{flex:1 1 280px;min-width:0}.zapusk b{font-weight:600;overflow-wrap:anywhere}.zapusk small{display:block;margin-top:4px;font-size:13.5px;color:var(--tihiy)}.zapusk .sost{color:var(--tekst)}.zapusk.beda .sost{color:var(--krasn2)}
+.zapusk .ryad{margin:0}
+.kadriki{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.kadriki img{height:120px;max-width:100%;border-radius:8px;object-fit:contain;cursor:zoom-in}.kadriki img.krupno{height:auto;width:min(100%,360px);cursor:zoom-out}
 
 /* ---------- только на телефоне ---------- */
 #svyaz{padding:max(9px,env(safe-area-inset-top)) 16px 9px;background:#33260f;color:#ffe2a6;font-size:13.5px;line-height:1.4;text-align:center}

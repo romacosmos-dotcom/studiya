@@ -62,13 +62,13 @@ function reshenie(s,i){const b=el('button','resh');b.type='button';b.append(el('
   if(s.ot_sebya.length)d.append(el('small','','Добавлено от себя: '+s.ot_sebya.join(', ')));
   for(const z of P.izmeneniya)if(z.scena===i)d.append(el('p','izm','Изменено: '+z.tekst));
   b.append(d);b.onclick=()=>kSekunde(s.ot+.04);return b}
-function replika(z){const e=el('div','replika '+z.kto+(z.sboy?' sboy':'')),h=el('div','shapka'),k=el('button','',`${z.kto!=='claude'?'Твоя правка':'Claude'}, ${z.t.toFixed(1)}${z.do?'–'+z.do.toFixed(1):''} с${z.mesto?', место в кадре':''}`);
+function replika(z){const e=el('div','replika '+z.kto+(z.sboy?' sboy':'')),h=el('div','shapka'),k=el('button','',`${z.kto==='claude'?'Claude':Lyudi.svoy(z)||z.kto==='ya'?'Твоя правка':'Правка '+Lyudi.imya(z.kto,'rod')}, ${z.t.toFixed(1)}${z.do?'–'+z.do.toFixed(1):''} с${z.mesto?', место в кадре':''}`);
   k.type='button';k.title='Показать этот момент';k.onclick=()=>{kSekunde(z.t);vydelit(z.do?[z.t,z.do]:null,z.mesto||null)};h.append(k);
-  if(z.id){const u=el('button','ubrat','Убрать');u.type='button';u.onclick=()=>ubrat(z.id);h.append(u)}
+  if(z.id&&(Lyudi.mogu(P,'ubrat')||z.kto===Lyudi.ya())){const u=el('button','ubrat','Убрать');u.type='button';u.onclick=()=>ubrat(z.id);h.append(u)}
   e.append(h,el('div','',z.tekst));
   if(z.lishnee)e.append(el('small','',`${z.do||z.mesto?'Изменилось и не только выделенное':'Заметно и за пределами этой сцены'} (${z.lishnee}).`));
   if(z.proverka)e.append(el('small','',`Проверка файла: ${z.proverka}.`));
-  if(z.versiya&&P.versii.includes(z.versiya)){const q=el('button','kversii',z.versiya===P.versiya?`Открыта версия ${z.versiya}`:`Открыть версию ${z.versiya}`);q.type='button';q.disabled=z.versiya===P.versiya;
+  if(z.versiya&&P.versii.includes(z.versiya)){const q=el('button','kversii',z.versiya===P.versiya?`Открыта версия ${z.versiya}`:`Открыть версию ${z.versiya}`);q.type='button';q.disabled=z.versiya===P.versiya||!Lyudi.mogu(P,'versiya');
     q.onclick=()=>kVersii(z.versiya,z.vidno??z.t);e.append(q)}
   return e}
 const zametka=(x,kod)=>{const e=el('p','zametka',x);if(kod)e.append(el('br'),el('code','',kod));return e};
@@ -79,7 +79,7 @@ function delo(x){if(!x){clearInterval(deloCh);deloEl?.remove();deloEl=null;retur
     deloEl.append(el('span'),el('span'))}
   deloEl.firstChild.textContent=x+'.';lentaEl.append(deloEl)}
 const vniz=()=>{lentaEl.scrollTop=lentaEl.scrollHeight};
-function risLentu(){const y=lentaEl.scrollTop;lentaEl.replaceChildren(...P.sceny.map(reshenie),...P.lenta.map(replika));lentaEl.scrollTop=y;
+function risLentu(){const y=lentaEl.scrollTop;lentaEl.replaceChildren(...P.sceny.map(reshenie),...P.lenta.map(replika),...(P.zhdut||[]).map(z=>Lyudi.kartochka(z,posle,true)));lentaEl.scrollTop=y;
   document.querySelectorAll('.resh').forEach((e,i)=>e.classList.toggle('tut',i===tekScena));
   $('#metki').replaceChildren(...P.lenta.filter(z=>z.kto!=='claude').map(z=>{const i=el('i');i.style.left=z.t/D*100+'%';i.title=z.tekst;return i}));}
 
@@ -89,14 +89,15 @@ const POKA='Просьба принята и ждёт. Выполнится, к�
 async function ubrat(id){try{const o=await poslat('/api/ubrat',{id}),y=lentaEl.scrollTop;if(o.zhdet)beda(POKA,true);if(o.lenta)P.lenta=o.lenta;else await zagruzit(vremya());risLentu();lentaEl.scrollTop=y}
   catch(e){beda('Не убралось: '+net(e))}}
 
+async function posle(_,e){if(e)beda('Не вышло: '+net(e));await zagruzit(vremya());vniz();zhdat()}
 function vhod(k){const s=$('#claude');s.className=k;s.textContent={da:'Claude на связи',vhod:'Claude не подключён',net:'Claude не установлен'}[k]||''}
 async function otpravit(){
   const x=tekst.value.trim();if(!x||shlem)return;
   shlem=true;$('#otpravit').disabled=true;rolik.pause();rezhim(false);const t=otr?otr[0]:vremya(),telo={tekst:x,t,do:otr?.[1],mesto},staroe=new Set(P.lenta.map(q=>q.id));
   try{
     const o=await poslat('/api/pravka',telo);
-    tekst.value='';vydelit(null,null);if(Svyaz.telefon)await zagruzit(vremya());else{P.lenta.push(o.pravka);risLentu()}
-    if(o.zhdet)zhdat();else if(o.claude){vhod(o.claude);lentaEl.append(o.claude==='net'?zametka('Правка сохранена. Claude на этом Маке не найден, ответить некому.')
+    tekst.value='';vydelit(null,null);if(Svyaz.telefon||o.zhdet_zapuska)await zagruzit(vremya());else{P.lenta.push(o.pravka);risLentu()}
+    if(o.zhdet_zapuska);else if(o.zhdet)zhdat();else if(o.claude){vhod(o.claude);lentaEl.append(o.claude==='net'?zametka('Правка сохранена. Claude на этом Маке не найден, ответить некому.')
       :zametka('Правка сохранена. Чтобы Claude отвечал здесь, один раз войди в него: открой Терминал и выполни','claude auth login'))}
     else if(o.plan)lentaEl.append(zametka(P.vybor?'Замечание записано к этому дизайну. Claude учтёт его, когда будет собирать ролик целиком.':'Замечание записано к плану. Claude переделает план до сборки.'));
     else{P.idet=o.idet||P.idet||'Claude занят';zhdat()}
@@ -140,11 +141,11 @@ addEventListener('resize',()=>P&&risVolnu());
 async function zagruzit(t){
   let n;try{n=await Svyaz.prosba('/api/proekt'+(P||KOD?'?p='+encodeURIComponent(P?P.kod:KOD):''))}
   catch(e){beda(e instanceof TypeError?'Окно не отвечает. Открой его заново.':'Не открылось описание ролика: '+e.message);return false}
-  const novyy=!P||P.metka!==n.metka,pervyy=!P;P=n;D=P.dlina;pole.setAttribute('aria-valuemax',D);
-  $('#imya').textContent=P.imya;$('#stil').textContent=`${P.podpis}. ${P.stil}`;document.title=P.imya+' · Окно монтажа';
+  const novyy=!P||P.metka!==n.metka,pervyy=!P;P=n;Lyudi.vzyat(P.lyudi);D=P.dlina;pole.setAttribute('aria-valuemax',D);
+  $('#imya').textContent=P.imya;const chey=Lyudi.vdvoem()?`Ролик ${Lyudi.svoy(P)?'твой':Lyudi.imya(P.kto,'rod')}`:'';$('#chey').textContent=chey;$('#chey').hidden=!chey;$('#stil').textContent=`${chey&&chey+'. '}${P.podpis}. ${P.stil}`;document.title=P.imya+' · Окно монтажа';
   const m=P.versii.indexOf(P.versiya);$('#versii').hidden=P.versii.length<2;$('#nomer').textContent=`Версия ${P.versiya} из ${P.versii.length}`;
-  $('#nazad').disabled=m<1;$('#vpered').disabled=m>=P.versii.length-1;
-  $('#plan').hidden=!P.plan&&!P.vybor;$('#utverdit').hidden=!!P.soglasie;$('#utverdit').textContent=P.vybor?'Беру этот дизайн':'Утверждаю план';
+  const vyb=Lyudi.mogu(P,'versiya');$('#nazad').disabled=!vyb||m<1;$('#vpered').disabled=!vyb||m>=P.versii.length-1;
+  $('#plan').hidden=!P.plan&&!P.vybor;$('#utverdit').hidden=!!P.soglasie||!Lyudi.mogu(P,'utverdit');$('#utverdit').textContent=P.vybor?'Беру этот дизайн':'Утверждаю план';
   $('#planT').textContent=P.vybor?(P.soglasie?`Ты выбрал этот дизайн ${P.soglasie}. Дальше план всего ролика в этой манере.`:'Это проба дизайна на куске 18 секунд. Остальные дизайны в списке сверху. Что поменять, пиши ниже.'):P.soglasie?`План утверждён ${P.soglasie}. Дальше сборка ролика.`:'Это план, ролик ещё не собран. Замечания пиши ниже, к любой сцене.';
   if(pervyy){
     const v=$('#vybor'),dvoe=x=>P.proekty.filter(q=>q.imya===x.imya).length>1;v.replaceChildren(...P.proekty.map(x=>{const o=el('option','',!x.metka?x.imya:dvoe(x)?`${x.metka} · ${x.imya}`:`${x.imya} · ${x.metka}`);o.value=x.kod;o.selected=x.kod===P.kod;return o}));
@@ -190,7 +191,7 @@ $('#skachat').onclick=async()=>{const b=$('#skachat');b.disabled=true;try{const 
   try{await Svyaz.gotova}catch(e){return beda('Не открылось: '+net(e))}
   $('#domoy').href=Svyaz.adres('/');document.body.classList.toggle('telefon',Svyaz.telefon);if(Svyaz.telefon)$('#skachat').textContent='Прислать в чат';
   if(!await zagruzit(0))return;
-  Svyaz.naNovoe(async()=>{const o=await Svyaz.prosba('/api/proekt?p='+encodeURIComponent(P.kod)).catch(()=>null);if(o&&!shlem&&(o.metka!==P.metka||JSON.stringify(o.lenta)!==JSON.stringify(P.lenta)||o.idet&&!P.idet)){const y=lentaEl.scrollTop;await zagruzit(vremya());lentaEl.scrollTop=y;zhdat()}});
+  Svyaz.naNovoe(async()=>{const o=await Svyaz.prosba('/api/proekt?p='+encodeURIComponent(P.kod)).catch(()=>null);if(o&&!shlem&&(o.metka!==P.metka||JSON.stringify([o.lenta,o.zhdut])!==JSON.stringify([P.lenta,P.zhdut])||o.idet&&!P.idet)){const y=lentaEl.scrollTop;await zagruzit(vremya());lentaEl.scrollTop=y;zhdat()}});
   tekst.placeholder=P.vybor?'Что поменять в этом дизайне?':P.plan?'Что поменять в плане этой сцены?':'Что поправить в этой сцене?';requestAnimationFrame(kadr);
   try{vhod((await Svyaz.prosba('/api/claude')).claude)}catch{}
   /* страницу обновили, пока Claude работал: ждём его здесь же */

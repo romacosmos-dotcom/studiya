@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://api.github.com; img-src blob:; media-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><meta name="color-scheme" content="dark">
 <title>Ролики</title>
-<link rel="stylesheet" href="dom.css?v=cfb6acd2">
+<link rel="stylesheet" href="dom.css?v=df96e894">
 </head>
 <body>
 <header id="shapka"><a href="./" id="domoy">Ролики</a><span id="claude" role="status"></span></header>
@@ -40,7 +40,7 @@
     <button id="delay" type="submit" class="glav" disabled>Сделать план</button>
     <p id="obeshchanie">План и четыре кадра будут минут через сорок. Собирать начну только после твоего «да».</p>
   </form>
-  <section id="polka" aria-label="Мои ролики"><h2>Мои ролики</h2>
+  <section id="polka" aria-label="Ролики"><div id="zhdut" aria-label="Ждут запуска" hidden></div><h2 id="chi">Мои ролики</h2>
     <div id="otbor"><input id="iskat" type="search" placeholder="Название, стиль или слова" aria-label="Найти ролик" autocomplete="off" enterkeyhint="search">
       <div id="period" class="tempy" role="group" aria-label="За какое время"></div><button id="poryadok" type="button"></button></div>
     <div id="roliki"></div></section>
@@ -52,5 +52,5 @@
   <section id="seychas"></section>
 </main>
 <p id="beda" role="alert" hidden></p>
-<script type="module" src="svyaz.js?v=cfb6acd2"></script><script type="module" src="dom.js?v=cfb6acd2"></script>
+<script type="module" src="svyaz.js?v=df96e894"></script><script defer src="obshchee.js?v=df96e894"></script><script type="module" src="dom.js?v=df96e894"></script>
 </body></html>

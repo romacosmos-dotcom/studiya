@@ -1,7 +1,8 @@
 /* Связь страниц со студией на Маке, когда они открыты на телефоне. Имена те же, что в okno/svyaz.js, поэтому страницы одни и те же.
    Мак кладёт в закрытый ящик картину студии: списки, планы, картинки, лёгкие видео. Телефон читает её сам, даже когда Мак выключен. Просьбы уходят в тот же ящик и ждут там Мака.
-   Всё зашифровано. Код с экрана Мака (пропуск и ключ) лежит в защищённом хранилище телефона. */
-import*as Y from'./yashchik.js?v=cfb6acd2';
+   Всё зашифровано. Код с экрана Мака (пропуск и ключи) лежит в защищённом хранилище телефона. Картина закрыта общим ключом, просьбы этого телефона его личным.
+   Мак отключил этот телефон: пропуск перестаёт действовать, и страница стирает код и всё скачанное. */
+import*as Y from'./yashchik.js?v=df96e894';
 const $=s=>document.querySelector(s),el=(t,o={},...d)=>{const e=Object.assign(document.createElement(t),o);e.append(...d);return e},est=globalThis.TelegramWebviewProxy;
 /* ---------- разговор с Telegram ---------- */
 const slushayut=new Map,skazat=(chto,d={})=>{try{est?.postEvent(chto,JSON.stringify(d))}catch{}};
@@ -18,15 +19,17 @@ const vzyatKod=async()=>(await sprosit('web_app_secure_storage_get_key',{key:'ya
 async function sohranitKod(v){mestno.polozhit('yashchik',(await sprosit('web_app_secure_storage_save_key',{key:'yashchik',value:v})).ok?null:v)}
 /* Всё, что уже скачано, лежит на телефоне в том же закрытом виде: второй раз не качаем, а без интернета есть что показать. */
 const baza=new Promise(da=>{try{const r=indexedDB.open('studiya',1);r.onupgradeneeded=()=>r.result.createObjectStore('shifr');r.onsuccess=()=>da(r.result);r.onerror=()=>da(null)}catch{da(null)}});
+/* Телефон отключили или код сменили: на нём не должно остаться ничего. */
+async function steret(){for(const x of['yashchik','prosby','fayl','uzhe','oklik'])mestno.polozhit(x,null);await sprosit('web_app_secure_storage_save_key',{key:'yashchik',value:''});await kesh.pribrat(new Set)}
 const sBazoy=async(vid,f)=>{const b=await baza;if(!b)return;return new Promise(da=>{try{const r=f(b.transaction('shifr',vid).objectStore('shifr'));r.onsuccess=()=>da(r.result);r.onerror=()=>da()}catch{da()}})};
 const kesh={vzyat:k=>sBazoy('readonly',s=>s.get(k)),polozhit:(k,v)=>sBazoy('readwrite',s=>s.put(v,k)),async pribrat(nado){for(const k of await sBazoy('readonly',s=>s.getAllKeys())||[])if(!nado.has(k))await sBazoy('readwrite',s=>s.delete(k))}};
 
 /* ---------- картина студии ---------- */
-let zapros,k,g=null,vetkaS='',zhiv=null,set=true,oklik='',oklikKogda=0,gruzim=false;
-const zhdut=new Set,slushateli=new Set,novoe=ms=>new Promise(da=>{const f=()=>{clearTimeout(t);zhdut.delete(f);da()},t=ms&&setTimeout(f,ms);zhdut.add(f)}),razdat=()=>{for(const f of[...zhdut])f();for(const f of slushateli)f()};
+let zapros,k,lich,ya='',otkaz=0,vidnoSet,g=null,vetkaS='',zhiv=null,set=true,oklik='',oklikKogda=0,gruzim=false;
+const uvidel=new Promise(da=>{vidnoSet=da}),zhdut=new Set,slushateli=new Set,novoe=ms=>new Promise(da=>{const f=()=>{clearTimeout(t);zhdut.delete(f);da()},t=ms&&setTimeout(f,ms);zhdut.add(f)}),razdat=()=>{for(const f of[...zhdut])f();for(const f of slushateli)f()};
 async function prinyat(b,vetka){const n=JSON.parse(new TextDecoder().decode(await Y.razzhat(await Y.otkrytPachku(k,'kartina',b))));
   if(g&&n.kogda<g.kogda)return;g=n;vetkaS=vetka;if(Date.now()-n.kogda<60000)zhiv=true;otvetili();razdat()}
-async function krug(){const nachalo=Date.now(),v=await Y.vetki(zapros,{raz:2});set=true;
+async function krug(){const nachalo=Date.now(),v=await Y.vetki(zapros,{raz:2});set=true;otkaz=0;vidnoSet();
   if(v.get('s')&&v.get('s')!==vetkaS){const b=await Y.uporno(()=>zapros('GET','contents/kartina?ref='+v.get('s'),null,true));
     /* не открылась нашим ключом. Раньше открывалась: на Маке сменили код. Ни разу не открывалась: код только что навели, а Мак ещё не положил новую */
     const nasha=await Y.otkrytPachku(k,'kartina',b).then(()=>true,()=>false);if(!nasha&&g)throw Object.assign(Error('код сменили'),{kod:401,klyuch:true});if(!nasha)vetkaS=v.get('s');else{await prinyat(b,v.get('s'));await kesh.polozhit('kartina',b)}
@@ -40,12 +43,13 @@ async function krug(){const nachalo=Date.now(),v=await Y.vetki(zapros,{raz:2});s
   for(const x of ochered())if(!x.ushla)await ushla(x);else if(g&&nachalo>x.ushla+10000&&!v.has('t/'+x.id)&&!g.otvety[x.id]){ubratIzOcheredi(x.id);soobshchit('Одна просьба не выполнилась. Посмотри на ролик и отправь её ещё раз.')}
   uberech(gruzim||ochered().some(x=>!x.ushla));stroka()}
 async function slushat(){for(;;){if(document.hidden)await new Promise(da=>document.addEventListener('visibilitychange',da,{once:true}));
-    try{await krug()}catch(e){if([401,403,404].includes(e.kod)&&!e.zhdat&&!e.kvota)return netPropuska(e);if(!e.kod){set=false;stroka()}else console.error(e)}
+    /* отказ проверяем три раза: у GitHub бывают сбои, а стёртое придётся наводить заново */
+    try{await krug()}catch(e){if([401,404].includes(e.kod)){if(e.klyuch||++otkaz>2)return netPropuska(e);await Y.spat(1500);continue}if(!e.kod){set=false;vidnoSet();stroka()}else console.error(e)}
     await Promise.race([Y.spat(ochered().length||oklik?3000:5000),new Promise(da=>{slushat.tolknut=da})])}}
 
 /* ---------- просьбы: лежат на телефоне, пока не уйдут, и в ящике, пока Мак не ответит ---------- */
 const ochered=()=>mestno.vzyat('prosby')||[],ubratIzOcheredi=id=>mestno.polozhit('prosby',ochered().filter(x=>x.id!==id)),vputi=new Map,otvety=new Map;
-function ushla(x){if(!vputi.has(x.id))vputi.set(x.id,Y.otpravit({zapros,k,kuda:'t',id:x.id,opis:{chto:'prosba',put:x.put,telo:x.telo}}).then(()=>{mestno.polozhit('prosby',ochered().map(y=>y.id===x.id?{...y,ushla:Date.now()}:y));slushat.tolknut?.()}).finally(()=>vputi.delete(x.id)));return vputi.get(x.id)}
+function ushla(x){if(!vputi.has(x.id))vputi.set(x.id,Y.otpravit({zapros,k:lich,kuda:'t',id:x.id,opis:{chto:'prosba',put:x.put,telo:x.telo}}).then(()=>{mestno.polozhit('prosby',ochered().map(y=>y.id===x.id?{...y,ushla:Date.now()}:y));slushat.tolknut?.()}).finally(()=>vputi.delete(x.id)));return vputi.get(x.id)}
 function otvetili(){for(const x of ochered()){const o=g.otvety[x.id];if(!o)continue;ubratIzOcheredi(x.id);if(otvety.has(x.id))otvety.set(x.id,o);else if(o.kod>=400)soobshchit('Просьба не выполнилась: '+o.otvet.oshibka)}}
 async function poslat(put,telo){const id=Y.novyyNomer(),s=Date.now();mestno.polozhit('prosby',[...ochered(),{id,put,telo,kogda:s}]);otvety.set(id,null);pilyulya('Отправляю на Мак');
   try{const u=ushla({id,put,telo});try{if(await Promise.race([u,Y.spat(8000).then(()=>'dolgo')])==='dolgo'){u.catch(()=>{});return{zhdet:true}}}catch(e){if(e.kod){ubratIzOcheredi(id);throw Error(slovami(e))}return{zhdet:true}}
@@ -58,6 +62,7 @@ const gde=x=>!x.ushla?'Нет интернета, просьба ещё в те�
 const kratko=x=>!x.ushla?'Ещё в телефоне, нет интернета':zhiv===false?'Ждёт, пока включится Мак':'Отправлено, ждёт Мака';
 const vRabote=()=>ochered().filter(x=>!otvety.has(x.id)||zhiv===false);
 function nalozhit(put,o){const p=new URLSearchParams(put.split('?')[1]).get('p'),L=vRabote();
+  for(const x of L)if(x.put==='/api/razreshit'){const z=o.zhdut?.find(z=>z.id===x.telo.id);if(z)z.v_puti=kratko(x)}
   if(put==='/api/dom'){const r=o.roliki,pusto={kod:'',metka:'',dlina:0,kadr:'',slova:'',shag:'',delo:'',sostoyanie:'v_puti'};
     for(const x of L){const q=r.find(y=>y.kod===x.telo.p);if(x.put==='/api/novyy')r.unshift({...pusto,imya:'Новый ролик',data:x.kogda/1000,v_puti:kratko(x)});
       else if(x.telo.chto==='temp'&&q?.sostoyanie==='gotov')r.unshift({...pusto,imya:q.imya,metka:'в другом темпе',data:x.kogda/1000,v_puti:kratko(x)});
@@ -92,7 +97,7 @@ async function fayl(f,vid,hod){await gotova;if(!(VIDEO.test(f.name)||vid==='obra
   /* имя у одного и того же видео айфон каждый раз даёт новое, поэтому узнаём его по размеру и началу */
   const znak=await heks(await f.slice(0,65536).arrayBuffer()),kl='fayl',bylo=mestno.vzyat(kl),pamyat={x:bylo?.znak===vid+f.size+znak?bylo:null,vzyat(){return this.x},polozhit(x){this.x=x;mestno.polozhit(kl,{...x,znak:vid+f.size+znak})}};
   const est=uzhe().find(x=>x.znak===vid+f.size+znak);if(est){hod(1);return{gotov:true,nomer:est.nomer,imya:f.name,dlina:dl}}gruzim=true;uberech(true);
-  try{const shlyu=()=>Y.otpravit({zapros,k,kuda:'t',razmer:f.size,kusok:async(a,b)=>new Uint8Array(await f.slice(a,b).arrayBuffer()),opis:{chto:'fayl',vid,imya:f.name},pamyat,hod:(a,b)=>hod(a/b)}),id=await shlyu().catch(e=>{if(e.kod!==422||!pamyat.x)throw e;pamyat.x=null;mestno.polozhit(kl,null);return shlyu()});          /* 422: куски прежней попытки GitHub уже убрал, отправляем заново */
+  try{const shlyu=()=>Y.otpravit({zapros,k:lich,kuda:'t',razmer:f.size,kusok:async(a,b)=>new Uint8Array(await f.slice(a,b).arrayBuffer()),opis:{chto:'fayl',vid,imya:f.name},pamyat,hod:(a,b)=>hod(a/b)}),id=await shlyu().catch(e=>{if(e.kod!==422||!pamyat.x)throw e;pamyat.x=null;mestno.polozhit(kl,null);return shlyu()});          /* 422: куски прежней попытки GitHub уже убрал, отправляем заново */
     mestno.polozhit(kl,null);slushat.tolknut?.();
     const nomer=(await heks(new TextEncoder().encode(`${vid}|${f.name}|${f.size}|${id}`))).slice(0,12);mestno.polozhit('uzhe',[...uzhe(),{znak:vid+f.size+znak,nomer,kogda:Date.now()}].slice(-6));return{gotov:true,nomer,imya:f.name,dlina:dl}}
   catch(e){throw e.kod?Error(slovami(e)):e}finally{gruzim=false;uberech(ochered().some(x=>!x.ushla))}}
@@ -101,20 +106,21 @@ async function fayl(f,vid,hod){await gotova;if(!(VIDEO.test(f.name)||vid==='obra
 function pilyulya(t){let p=$('#otpravka');if(!t)return p?.remove();if(!p){p=el('p',{id:'otpravka'});p.setAttribute('role','status');document.body.append(p)}p.textContent=t}
 const polosa=el('p',{id:'svyaz',hidden:true});polosa.setAttribute('role','status');document.body.prepend(polosa);let skazano='';
 const vremya=t=>new Date(t).toLocaleString('ru',{...(new Date(t).toDateString()===new Date().toDateString()?{}:{day:'numeric',month:'long'}),hour:'2-digit',minute:'2-digit'});
-function stroka(){const dn=g?.srok?(Date.parse(g.srok.replace(' UTC','Z').replace(' ','T'))-Date.now())/864e5:99,t=skazano||(!set?'Нет интернета. Показываю, что было':zhiv===false?`Мак выключен или спит. Показываю, что было ${g?vremya(g.kogda):'раньше'}, просьбы его подождут. Без зарядки он засыпает через минуту.`:dn<5?`Пропуск кончится ${vremya(Date.now()+dn*864e5)}. Смени его на Маке: в окне студии нажми вверху «Телефон».`:'');if(polosa.textContent!==t){polosa.textContent=t;polosa.hidden=!t}}
+function stroka(){const srok=g?.sroki?.[ya],dn=srok?(Date.parse(srok.replace(' UTC','Z').replace(' ','T'))-Date.now())/864e5:99,t=skazano||(!set?'Нет интернета. Показываю, что было':zhiv===false?`Мак выключен или спит. Показываю, что было ${g?vremya(g.kogda):'раньше'}, просьбы его подождут. Без зарядки он засыпает через минуту.`:dn<5?`Пропуск кончится ${vremya(Date.now()+dn*864e5)}. Смени его на Маке: в окне студии нажми вверху «Телефон».`:'');if(polosa.textContent!==t){polosa.textContent=t;polosa.hidden=!t}}
 function soobshchit(t){skazano=t;stroka()}polosa.onclick=()=>{skazano='';stroka()};
-const slovami=e=>e.klyuch?'На Маке сменили код студии. Открой там окно студии, нажми вверху «Телефон» и наведи камеру на новый код.':e instanceof TypeError||e.name==='AbortError'?'GitHub не отвечает. Проверь интернет на телефоне и попробуй ещё раз.':e.kod===401?'Пропуск больше не действует. Создай новый: на Маке в окне студии нажми вверху «Телефон», потом наведи камеру на новый код.':e.kod===404||e.kod===403?'Пропуск не открывает ящик. Проверь его: на Маке в окне студии нажми вверху «Телефон».':e.message;
-function ekran(slovo){return new Promise(da=>{const b=el('button',{type:'button',className:'glav',textContent:'Навести на код'}),o=el('p',{className:'beda',textContent:slovo||''}),s=el('section',{id:'kod'},el('h1',{textContent:'Студия'}),el('p',{textContent:'Открой на Маке окно студии, нажми вверху «Телефон» и наведи камеру на код. Это нужно раз в месяц.'}),b,o);o.setAttribute('role','alert');document.body.append(s);
+const slovami=e=>e.klyuch?'На Маке сменили код студии. Открой там окно студии, нажми вверху «Телефон» и наведи камеру на новый код.':e instanceof TypeError||e.name==='AbortError'?'GitHub не отвечает. Проверь интернет на телефоне и попробуй ещё раз.':e.kod===401?'Этот телефон отключён, или его пропуск кончился. Чтобы подключить, открой на Маке окно студии, нажми вверху «Телефон» и наведи камеру на новый код.':e.kod===404||e.kod===403?'Пропуск не открывает ящик. Проверь его: на Маке в окне студии нажми вверху «Телефон».':e.message;
+function ekran(slovo){return new Promise(da=>{const b=el('button',{type:'button',className:'glav',textContent:'Навести на код'}),o=el('p',{className:'beda',textContent:slovo||''}),s=el('section',{id:'kod'},el('h1',{textContent:'Студия'}),el('p',{textContent:'Открой на Маке окно студии, нажми вверху «Телефон» и наведи камеру на код. Это нужно раз в три месяца.'}),b,o);o.setAttribute('role','alert');document.body.append(s);
     b.onclick=()=>{o.textContent='';if(!est)return o.textContent='Камера откроется, если зайти сюда из Telegram на телефоне.';let zanyat=false;
       slushayut.set('qr_text_received',async(_,d)=>{if(zanyat)return;const m=Y.razobrat(d.data);if(!m)return o.textContent='Это не тот код. Нужен тот, что на Маке: в окне студии нажми вверху «Телефон».';zanyat=true;skazat('web_app_close_scan_qr_popup');slushayut.delete('qr_text_received');o.textContent='';b.disabled=true;b.textContent='Проверяю связь';
-        try{await Y.vetki(Y.setka(m));await sohranitKod(d.data);mestno.polozhit('prosby',null);mestno.polozhit('fayl',null);mestno.polozhit('uzhe',null);await kesh.pribrat(new Set);s.remove();da(d.data)}catch(e){o.textContent=slovami(e);b.disabled=false;b.textContent='Навести на код'}});
+        try{await Y.vetki(Y.setka(m));await steret();await sohranitKod(d.data);mestno.polozhit('pochemu',null);s.remove();da(d.data)}catch(e){o.textContent=slovami(e);b.disabled=false;b.textContent='Навести на код'}});
       skazat('web_app_open_scan_qr_popup',{text:'Наведи на код на экране Мака'})}})}
-async function netPropuska(e){await ekran(slovami(e));location.reload()}
+async function netPropuska(e){document.body.replaceChildren();mestno.polozhit('pochemu',slovami(e));await steret();location.replace('./')}
 
-async function otkryt(){let v=await vzyatKod();if(!Y.razobrat(v||''))v=await ekran();const m=Y.razobrat(v);zapros=Y.setka(m);k=await Y.klyuch(m.klyuch);
-  const b=await kesh.vzyat('kartina');if(b)await prinyat(b,'').catch(()=>{});slushat();
+async function otkryt(){let v=await vzyatKod();if(!Y.razobrat(v||''))v=await ekran(mestno.vzyat('pochemu')||'');const m=Y.razobrat(v);zapros=Y.setka(m);k=await Y.klyuch(m.klyuch);lich=await Y.klyuch(m.lichnyy);ya=m.kto;
+  /* скачанное раньше показываем, когда GitHub принял пропуск или когда связи нет: отключённый телефон не должен мелькнуть списком */
+  const b=await kesh.vzyat('kartina');slushat();if(b){await Promise.race([uvidel,Y.spat(4000)]);if(!g&&!otkaz)await prinyat(b,'').catch(()=>{})}
   if(!g){const t=setTimeout(()=>soobshchit('Мак ещё не прислал студию. Проверь, что он включён и окно на нём открыто.'),12000);while(!g)await novoe();clearTimeout(t);soobshchit('')}}
 const gotova=otkryt();
-globalThis.Svyaz={telefon:true,gotova,prosba,fayl,vid,naNovoe:f=>slushateli.add(f),
+globalThis.Svyaz={telefon:true,get ya(){return ya},gotova,prosba,fayl,vid,naNovoe:f=>slushateli.add(f),
   adres:put=>{const[a,b]=put.split('?');return b?(a==='/hod'?'hod.html?':'rolik.html?')+b:'./'},pereyti:put=>{location.href=Svyaz.adres(put)},
   skachat:async P=>(await prosba('/api/poslat',{p:P.kod})).zhdet?'Просьба принята. Файл придёт в чат с ботом, как только появится связь с Маком.':'Файл придёт в чат с ботом через минуту-две. Он идёт через Telegram, без шифра студии.'};

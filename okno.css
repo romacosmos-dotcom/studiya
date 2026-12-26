@@ -30,7 +30,7 @@ h1{font-size:15px;font-weight:600}h2{font-size:12px;font-weight:600;color:var(--
 .skryt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #plan{display:flex;align-items:center;gap:14px;margin:0 10px 10px;padding:10px 12px;border-radius:10px;background:#33260f;color:#ffe2a6;font-size:13px}
 #plan p{flex:1}#utverdit{flex:none;padding:7px 14px;border-radius:7px;background:#ffd27a;color:#2a1c05;font-weight:600}#utverdit:hover{background:#ffdf9f}#utverdit:disabled{opacity:.6;cursor:default}
-#stil{color:var(--tihiy);font-size:13px}
+#stil,#chey{color:var(--tihiy);font-size:13px}#chey{display:none}
 #temp{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 16px;border-bottom:1px solid var(--liniya);font-size:13px}#tempI{color:var(--tihiy)}.tempy[hidden]{display:none}
 .tempy{display:flex;gap:4px;padding:3px;border-radius:9px;background:var(--verh);border:1px solid var(--liniya)}
 .tempy button{flex:1;padding:4px 11px;border-radius:7px;color:var(--tihiy);white-space:nowrap}.tempy button:hover{color:var(--tekst)}
@@ -123,12 +123,18 @@ h1{font-size:15px;font-weight:600}h2{font-size:12px;font-weight:600;color:var(--
   #razgovor{display:contents}#lenta{grid-area:l}#temp{grid-area:t;padding:0;border:0}#temp .tempy{flex:1}#temp .tempy button{padding:9px 4px}#plan{grid-area:p}#forma{grid-area:f}
   #razgovor header{grid-area:h;position:sticky;top:0;z-index:5;margin:0 -10px;padding:max(10px,env(safe-area-inset-top)) 14px 10px 110px;align-items:center;background:var(--fon)}
   #domoy{left:8px;top:max(7px,env(safe-area-inset-top));display:block;width:auto;height:36px;padding:0 11px;font-size:15px;line-height:36px;white-space:nowrap;color:var(--tekst);background:var(--verh)}#domoy::after{content:" Ролики"}
-  #stil,#claude.da{display:none}#skachat{grid-area:1/3/2/4}#claude{grid-area:2/1/3/4}#vybor{width:100%;text-overflow:ellipsis}
+  #stil,#claude.da{display:none}#chey:not([hidden]){display:block;grid-column:1/4}#skachat{grid-area:1/3/2/4}#claude{grid-area:2/1/3/4}#vybor{width:100%;text-overflow:ellipsis}
   #gotovo{aspect-ratio:9/16;max-height:62vh;margin:0 auto;width:min(100%,calc(62vh*9/16))}
   .niz{flex-wrap:wrap;gap:8px}#kuda{flex:1 0 100%;white-space:normal}#otpravit{margin-left:auto;padding:9px 18px}#mesto,#snyat{padding:8px 11px}
   #tekst{font-size:16px}#skachat{padding:7px 14px;font-size:14px}
   #sceny{flex-direction:row;overflow:auto}.mini{width:84px}#kuski div{padding:0 4px;font-size:11px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---------- просьба, которая ждёт нажатия владельца ---------- */
+.zapusk{margin:10px 8px 0 52px;padding:11px 12px;border-radius:10px;background:#24191b;border:1px solid #5a2d35;display:flex;flex-direction:column;gap:10px}
+.zapusk b{font-weight:600;overflow-wrap:anywhere}.zapusk small{display:block;margin-top:4px;font-size:12.5px;color:var(--tihiy)}.zapusk .sost{color:var(--tekst)}.zapusk.beda .sost{color:var(--krasn2)}
+.zapusk .ryad{display:flex;gap:8px;flex-wrap:wrap}.zapusk button{padding:7px 14px;border-radius:7px;font-weight:600;border:1px solid #4a4142}.zapusk .glav{background:var(--krasn);border-color:var(--krasn);color:#fff}.zapusk button:disabled{opacity:.5;cursor:default}
+.kadriki{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.kadriki img{height:120px;max-width:100%;border-radius:8px;object-fit:contain;cursor:zoom-in}.kadriki img.krupno{height:auto;width:min(100%,360px);cursor:zoom-out}
 
 /* ---------- только на телефоне ---------- */
 #svyaz{padding:max(9px,env(safe-area-inset-top)) 16px 9px;background:#33260f;color:#ffe2a6;font-size:13.5px;line-height:1.4;text-align:center}
