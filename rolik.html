@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://api.github.com; img-src blob:; media-src blob:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><meta name="color-scheme" content="dark">
+<title>Окно монтажа</title>
+<link rel="stylesheet" href="okno.css?v=cfb6acd2">
+</head>
+<body>
+<main id="okno">
+  <nav id="sceny" aria-label="Сцены"></nav>
+
+  <section id="razgovor" class="panel" aria-label="Разговор о монтаже">
+    <header><a id="domoy" href="./" aria-label="Все ролики">‹</a><h1 id="imya"></h1><select id="vybor" aria-label="Какой ролик открыт" hidden></select><p id="stil"></p><button id="skachat" type="button" hidden>Скачать</button><span id="claude" role="status"></span></header>
+    <div id="temp" hidden><span id="tempI">Темп</span><div id="tempy" class="tempy" role="group" aria-labelledby="tempI"></div>
+      <div id="smena" hidden><p id="smenaT"></p><button id="sdelat" type="button">Сделать план</button></div></div>
+    <div id="lenta" tabindex="0"></div>
+    <div id="plan" hidden><p id="planT"></p><button id="utverdit" type="button">Утверждаю план</button></div>
+    <form id="forma">
+      <textarea id="tekst" rows="1" maxlength="4000" aria-label="Правка"></textarea>
+      <div class="niz"><span id="kuda"></span><button id="snyat" type="button" hidden>Снять выделение</button><button id="mesto" type="button" aria-pressed="false">Выделить место</button><button id="otpravit" type="submit">Отправить</button></div>
+    </form>
+  </section>
+
+  <section id="syrye" class="panel" aria-label="Исходник и речь">
+    <figure><video id="ishodnik" muted playsinline preload="auto"></video><figcaption id="chto">Исходник</figcaption></figure>
+    <div class="rech"><h2>Речь</h2><p id="slova"></p><p id="vyrezano"></p></div>
+  </section>
+
+  <section id="gotovo" aria-label="Готовый ролик">
+    <video id="rolik" playsinline preload="auto"></video>
+    <button id="pusk" type="button" aria-label="Смотреть"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="znak" d="M7 4.5v15l12.5-7.5z"/></svg></button>
+    <div id="ramka" hidden></div><div id="holst" hidden></div>
+    <div id="versii" hidden><button id="nazad" type="button" aria-label="Прежняя версия">‹</button><span id="nomer"></span><button id="vpered" type="button" aria-label="Следующая версия">›</button></div>
+    <p id="edet" role="status" hidden></p>
+    <output id="chasy">00:00:00</output>
+  </section>
+
+  <section id="dorozhka" aria-label="Дорожка времени">
+    <div id="pole" role="slider" tabindex="0" aria-label="Время ролика" aria-valuemin="0">
+      <div id="lineyka"></div><div id="kuski" title="Протяни, чтобы выделить отрезок"></div><div id="otrezok" hidden></div><div id="rechD"></div><canvas id="volna"></canvas><div id="metki"></div>
+      <div id="igla"><i></i></div>
+    </div>
+  </section>
+</main>
+<p id="beda" role="alert" hidden></p>
+<script type="module" src="svyaz.js?v=cfb6acd2"></script><script type="module" src="okno.js?v=cfb6acd2"></script>
+</body></html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://api.github.com; img-src blob:; media-src blob:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><meta name="color-scheme" content="dark">
+<title>Ролики</title>
+<link rel="stylesheet" href="dom.css?v=cfb6acd2">
+</head>
+<body>
+<header id="shapka"><a href="./" id="domoy">Ролики</a><span id="claude" role="status"></span></header>
+
+<main id="dom" hidden>
+  <button id="otkryt" type="button" class="glav">Новый ролик</button>
+  <form id="novyy" class="panel" novalidate>
+    <div class="verh"><h1>Новый ролик</h1><button id="svernut" type="button">Свернуть</button></div>
+    <label id="syomka" class="polozhi"><input type="file" accept="video/*,.mp4,.mov,.m4v" hidden>
+      <video muted playsinline hidden></video>
+      <span class="slova"><b>Твоя съёмка</b><i>Перетащи видео сюда или нажми, чтобы выбрать</i></span><span class="polosa" hidden><u></u></span></label>
+
+    <fieldset><legend>В каком стиле</legend>
+      <div id="stili" role="radiogroup" aria-label="Стиль"></div>
+      <div id="svoy" hidden>
+        <label id="obrazec" class="polozhi mal"><input type="file" accept="video/*,image/*" multiple hidden><span class="slova"><b>Ролик или картинка</b><i>Перетащи или выбери, до четырёх файлов</i></span><span class="polosa" hidden><u></u></span></label>
+        <input id="ssylka" type="url" inputmode="url" placeholder="Ссылка на рилс" aria-label="Ссылка на рилс" autocomplete="off">
+        <textarea id="slova" rows="2" maxlength="2000" placeholder="Или словами: каким ты хочешь его видеть" aria-label="Описание словами"></textarea>
+      </div>
+      <input id="pravka" type="text" maxlength="400" placeholder="Что поменять в стиле: красный, бумажный…" aria-label="Правка к стилю" autocomplete="off">
+    </fieldset>
+
+    <fieldset><legend>Темп</legend>
+      <div id="tempy" class="tempy" role="radiogroup" aria-label="Темп"></div>
+      <p id="oTempe" class="tiho"></p>
+    </fieldset>
+
+    <fieldset id="zvuk"><legend>Музыка и звуки</legend>
+      <label class="vkl"><input id="szvukom" type="checkbox" checked><span>Заказать в Lumean, потратить не больше</span></label>
+      <span class="chislo"><input id="potolok" type="number" min="500" max="10000" step="500" value="2500" aria-label="Потолок токенов"> токенов</span>
+    </fieldset>
+
+    <button id="delay" type="submit" class="glav" disabled>Сделать план</button>
+    <p id="obeshchanie">План и четыре кадра будут минут через сорок. Собирать начну только после твоего «да».</p>
+  </form>
+  <section id="polka" aria-label="Мои ролики"><h2>Мои ролики</h2>
+    <div id="otbor"><input id="iskat" type="search" placeholder="Название, стиль или слова" aria-label="Найти ролик" autocomplete="off" enterkeyhint="search">
+      <div id="period" class="tempy" role="group" aria-label="За какое время"></div><button id="poryadok" type="button"></button></div>
+    <div id="roliki"></div></section>
+</main>
+
+<main id="hod" hidden>
+  <aside class="panel"><h1 id="imya"></h1><p id="pro"></p><ol id="shagi"></ol>
+    <div id="ubrano" hidden><h2>Убрано из речи</h2><ul></ul></div></aside>
+  <section id="seychas"></section>
+</main>
+<p id="beda" role="alert" hidden></p>
+<script type="module" src="svyaz.js?v=cfb6acd2"></script><script type="module" src="dom.js?v=cfb6acd2"></script>
+</body></html>
