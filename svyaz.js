@@ -1,8 +1,8 @@
 /* Связь страниц со студией на Маке, когда они открыты на телефоне. Имена те же, что в okno/svyaz.js, поэтому страницы одни и те же.
    Мак кладёт в закрытый ящик картину студии: списки, планы, картинки, лёгкие видео. Телефон читает её сам, даже когда Мак выключен. Просьбы уходят в тот же ящик и ждут там Мака.
-   Всё зашифровано. Код с экрана Мака (пропуск и ключи) лежит в защищённом хранилище телефона. Картина закрыта общим ключом, просьбы этого телефона его личным.
+   Всё зашифровано. Код с экрана Мака (пропуск и ключи) лежит на телефоне: в памяти студии внутри Telegram и в его защищённом хранилище. Картина закрыта общим ключом, просьбы этого телефона его личным.
    Мак отключил этот телефон: пропуск перестаёт действовать, и страница стирает код и всё скачанное. */
-import*as Y from'./yashchik.js?v=3eecfd37';
+import*as Y from'./yashchik.js?v=26440c0b';
 const $=s=>document.querySelector(s),el=(t,o={},...d)=>{const e=Object.assign(document.createElement(t),o);e.append(...d);return e},est=globalThis.TelegramWebviewProxy;
 /* ---------- разговор с Telegram ---------- */
 const slushayut=new Map,skazat=(chto,d={})=>{try{est?.postEvent(chto,JSON.stringify(d))}catch{}};
@@ -15,8 +15,9 @@ skazat('web_app_setup_back_button',{is_visible:!glavnaya});slushayut.set('back_b
 const uberech=da=>skazat('web_app_setup_closing_behavior',{need_confirmation:da});
 /* ---------- память ---------- */
 const mestno={vzyat:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},polozhit:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-const vzyatKod=async()=>(await sprosit('web_app_secure_storage_get_key',{key:'yashchik'})).value||mestno.vzyat('yashchik');
-async function sohranitKod(v){mestno.polozhit('yashchik',(await sprosit('web_app_secure_storage_save_key',{key:'yashchik',value:v})).ok?null:v)}
+/* Код лежит в двух местах: в памяти самой студии и в хранилище Telegram. Раньше, если Telegram сказал «сохранил», вторую копию стирали, и стоило ему промолчать или потерять код, студия просила навести телефон заново. */
+async function vzyatKod(){const m=mestno.vzyat('yashchik');if(m)return m;for(let i=0;i<3;i++){const o=await sprosit('web_app_secure_storage_get_key',{key:'yashchik'});if(o.value){mestno.polozhit('yashchik',o.value);return o.value}if(o.ok||!est)break}return''}
+async function sohranitKod(v){mestno.polozhit('yashchik',v);await sprosit('web_app_secure_storage_save_key',{key:'yashchik',value:v})}
 /* Всё, что уже скачано, лежит на телефоне в том же закрытом виде: второй раз не качаем, а без интернета есть что показать. */
 const baza=new Promise(da=>{try{const r=indexedDB.open('studiya',1);r.onupgradeneeded=()=>r.result.createObjectStore('shifr');r.onsuccess=()=>da(r.result);r.onerror=()=>da(null)}catch{da(null)}});
 /* Телефон отключили или код сменили: на нём не должно остаться ничего. */
@@ -109,7 +110,7 @@ const vremya=t=>new Date(t).toLocaleString('ru',{...(new Date(t).toDateString()=
 function stroka(){const srok=g?.sroki?.[ya],dn=srok?(Date.parse(srok.replace(' UTC','Z').replace(' ','T'))-Date.now())/864e5:99,t=skazano||(!set?'Нет интернета. Показываю, что было':zhiv===false?`Мак выключен или спит. Показываю, что было ${g?vremya(g.kogda):'раньше'}, просьбы его подождут. Без зарядки он засыпает через минуту.`:dn<5?`Пропуск кончится ${vremya(Date.now()+dn*864e5)}. Смени его на Маке: в окне студии нажми вверху «Телефон».`:'');if(polosa.textContent!==t){polosa.textContent=t;polosa.hidden=!t}}
 function soobshchit(t){skazano=t;stroka()}polosa.onclick=()=>{skazano='';stroka()};
 const slovami=e=>e.klyuch?'На Маке сменили код студии. Открой там окно студии, нажми вверху «Телефон» и наведи камеру на новый код.':e instanceof TypeError||e.name==='AbortError'?'GitHub не отвечает. Проверь интернет на телефоне и попробуй ещё раз.':e.kod===401?'Этот телефон отключён, или его пропуск кончился. Чтобы подключить, открой на Маке окно студии, нажми вверху «Телефон» и наведи камеру на новый код.':e.kod===404||e.kod===403?'Пропуск не открывает ящик. Проверь его: на Маке в окне студии нажми вверху «Телефон».':e.message;
-function ekran(slovo){return new Promise(da=>{const b=el('button',{type:'button',className:'glav',textContent:'Навести на код'}),o=el('p',{className:'beda',textContent:slovo||''}),s=el('section',{id:'kod'},el('h1',{textContent:'Студия'}),el('p',{textContent:'Открой на Маке окно студии, нажми вверху «Телефон» и наведи камеру на код. Это нужно раз в три месяца.'}),b,o);o.setAttribute('role','alert');document.body.append(s);
+function ekran(slovo){return new Promise(da=>{const b=el('button',{type:'button',className:'glav',textContent:'Навести на код'}),o=el('p',{className:'beda',textContent:slovo||''}),s=el('section',{id:'kod'},el('h1',{textContent:'Студия'}),el('p',{textContent:'Открой на Маке окно студии, нажми вверху «Телефон» и наведи камеру на код. Это нужно один раз, пока не кончится пропуск.'}),b,o);o.setAttribute('role','alert');document.body.append(s);
     b.onclick=()=>{o.textContent='';if(!est)return o.textContent='Камера откроется, если зайти сюда из Telegram на телефоне.';let zanyat=false;
       slushayut.set('qr_text_received',async(_,d)=>{if(zanyat)return;const m=Y.razobrat(d.data);if(!m)return o.textContent='Это не тот код. Нужен тот, что на Маке: в окне студии нажми вверху «Телефон».';zanyat=true;skazat('web_app_close_scan_qr_popup');slushayut.delete('qr_text_received');o.textContent='';b.disabled=true;b.textContent='Проверяю связь';
         try{await Y.vetki(Y.setka(m));await steret();await sohranitKod(d.data);mestno.polozhit('pochemu',null);s.remove();da(d.data)}catch(e){o.textContent=slovami(e);b.disabled=false;b.textContent='Навести на код'}});
