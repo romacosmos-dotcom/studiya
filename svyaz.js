@@ -2,7 +2,7 @@
    Мак кладёт в закрытый ящик картину студии: списки, планы, картинки, лёгкие видео. Телефон читает её сам, даже когда Мак выключен. Просьбы уходят в тот же ящик и ждут там Мака.
    Всё зашифровано. Код с экрана Мака (пропуск и ключи) лежит в защищённом хранилище телефона. Картина закрыта общим ключом, просьбы этого телефона его личным.
    Мак отключил этот телефон: пропуск перестаёт действовать, и страница стирает код и всё скачанное. */
-import*as Y from'./yashchik.js?v=df96e894';
+import*as Y from'./yashchik.js?v=3eecfd37';
 const $=s=>document.querySelector(s),el=(t,o={},...d)=>{const e=Object.assign(document.createElement(t),o);e.append(...d);return e},est=globalThis.TelegramWebviewProxy;
 /* ---------- разговор с Telegram ---------- */
 const slushayut=new Map,skazat=(chto,d={})=>{try{est?.postEvent(chto,JSON.stringify(d))}catch{}};

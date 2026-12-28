@@ -67,7 +67,7 @@ async function dom(){$('#dom').hidden=false;
     catch(x){beda('Не началось: '+net(x));b.textContent='Сделать план';gotovo()}};
   Svyaz.naNovoe(svezho);setInterval(()=>{if(!document.hidden)svezho()},15000)}
 /* съёмка меньше 1080 точек в ширину: чаще всего её сжал телефон, пока отдавал из «Фото» */
-function melko(v){const s=Math.min(v.videoWidth,v.videoHeight);if(s&&s<1000)$('#syomka i').textContent=`${v.videoWidth}×${v.videoHeight}, это мелко. `+(Svyaz.telefon?'Если снято крупнее, видео сжал телефон: сохрани его в «Файлы» и выбери оттуда.':'Лучше взять исходный файл с камеры.')}
+function melko(v){const s=Math.min(v.videoWidth,v.videoHeight);if(s&&s<1000)$('#syomka i').textContent=`${v.videoWidth}×${v.videoHeight}, это мелко. `+(Svyaz.telefon?'Не снимай прямо отсюда, так телефон пишет мелко: сними обычной камерой и выбери готовое видео. Если и оно мелкое, сохрани его в «Файлы» и возьми оттуда.':'Лучше взять исходный файл с камеры.')}
 
 /* ---------- ход работы ---------- */
 let H=null,vid='';
