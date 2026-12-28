@@ -139,7 +139,7 @@ h1{font-size:15px;font-weight:600}h2{font-size:12px;font-weight:600;color:var(--
 /* ---------- только на телефоне ---------- */
 #svyaz{padding:max(9px,env(safe-area-inset-top)) 16px 9px;background:#33260f;color:#ffe2a6;font-size:13.5px;line-height:1.4;text-align:center}
 #kod{position:fixed;inset:0;z-index:20;background:var(--fon);display:flex;flex-direction:column;justify-content:center;gap:18px;padding:24px max(24px,calc(50vw - 210px));font-size:17px;line-height:1.5}
-#kod h1{font-size:28px;font-weight:700;letter-spacing:-.02em}#kod button{min-height:54px;border-radius:14px;background:var(--krasn);color:#fff;font-weight:600}#kod button:disabled{background:#3a2a2d;color:#a5898d}#kod .beda{color:var(--krasn2);min-height:3em;font-size:15px}
+#kod h1{font-size:28px;font-weight:700;letter-spacing:-.02em}#kod button{min-height:54px;border-radius:14px;background:var(--krasn);color:#fff;font-weight:600}#kod button:disabled{background:#3a2a2d;color:#a5898d}#kod button.vtor{background:none;border:1px solid var(--liniya);color:inherit}#kod button.vtor:disabled{background:none}#kod .melko{color:var(--tihiy);font-size:14px;margin-top:-8px}#kod .beda{color:var(--krasn2);min-height:3em;font-size:15px}
 #otpravka{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:15;padding:9px 16px;border-radius:99px;background:#2b2628;border:1px solid var(--liniya);font-size:14px;white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.6)}
 .rolik.v_puti .sost{color:var(--tihiy)}
 /* картинка ещё не доехала с Мака */

@@ -2,7 +2,7 @@
    Мак кладёт в закрытый ящик картину студии: списки, планы, картинки, лёгкие видео. Телефон читает её сам, даже когда Мак выключен. Просьбы уходят в тот же ящик и ждут там Мака.
    Всё зашифровано. Код с экрана Мака (пропуск и ключи) лежит на телефоне: в памяти студии внутри Telegram и в его защищённом хранилище. Картина закрыта общим ключом, просьбы этого телефона его личным.
    Мак отключил этот телефон: пропуск перестаёт действовать, и страница стирает код и всё скачанное. */
-import*as Y from'./yashchik.js?v=26440c0b';
+import*as Y from'./yashchik.js?v=b7eca7b0';import{naSnimke}from'./kod.js?v=b7eca7b0';
 const $=s=>document.querySelector(s),el=(t,o={},...d)=>{const e=Object.assign(document.createElement(t),o);e.append(...d);return e},est=globalThis.TelegramWebviewProxy;
 /* ---------- разговор с Telegram ---------- */
 const slushayut=new Map,skazat=(chto,d={})=>{try{est?.postEvent(chto,JSON.stringify(d))}catch{}};
@@ -110,11 +110,16 @@ const vremya=t=>new Date(t).toLocaleString('ru',{...(new Date(t).toDateString()=
 function stroka(){const srok=g?.sroki?.[ya],dn=srok?(Date.parse(srok.replace(' UTC','Z').replace(' ','T'))-Date.now())/864e5:99,t=skazano||(!set?'Нет интернета. Показываю, что было':zhiv===false?`Мак выключен или спит. Показываю, что было ${g?vremya(g.kogda):'раньше'}, просьбы его подождут. Без зарядки он засыпает через минуту.`:dn<5?`Пропуск кончится ${vremya(Date.now()+dn*864e5)}. Смени его на Маке: в окне студии нажми вверху «Телефон».`:'');if(polosa.textContent!==t){polosa.textContent=t;polosa.hidden=!t}}
 function soobshchit(t){skazano=t;stroka()}polosa.onclick=()=>{skazano='';stroka()};
 const slovami=e=>e.klyuch?'На Маке сменили код студии. Открой там окно студии, нажми вверху «Телефон» и наведи камеру на новый код.':e instanceof TypeError||e.name==='AbortError'?'GitHub не отвечает. Проверь интернет на телефоне и попробуй ещё раз.':e.kod===401?'Этот телефон отключён, или его пропуск кончился. Чтобы подключить, открой на Маке окно студии, нажми вверху «Телефон» и наведи камеру на новый код.':e.kod===404||e.kod===403?'Пропуск не открывает ящик. Проверь его: на Маке в окне студии нажми вверху «Телефон».':e.message;
-function ekran(slovo){return new Promise(da=>{const b=el('button',{type:'button',className:'glav',textContent:'Навести на код'}),o=el('p',{className:'beda',textContent:slovo||''}),s=el('section',{id:'kod'},el('h1',{textContent:'Студия'}),el('p',{textContent:'Открой на Маке окно студии, нажми вверху «Телефон» и наведи камеру на код. Это нужно один раз, пока не кончится пропуск.'}),b,o);o.setAttribute('role','alert');document.body.append(s);
-    b.onclick=()=>{o.textContent='';if(!est)return o.textContent='Камера откроется, если зайти сюда из Telegram на телефоне.';let zanyat=false;
-      slushayut.set('qr_text_received',async(_,d)=>{if(zanyat)return;const m=Y.razobrat(d.data);if(!m)return o.textContent='Это не тот код. Нужен тот, что на Маке: в окне студии нажми вверху «Телефон».';zanyat=true;skazat('web_app_close_scan_qr_popup');slushayut.delete('qr_text_received');o.textContent='';b.disabled=true;b.textContent='Проверяю связь';
-        try{await Y.vetki(Y.setka(m));await steret();await sohranitKod(d.data);mestno.polozhit('pochemu',null);s.remove();da(d.data)}catch(e){o.textContent=slovami(e);b.disabled=false;b.textContent='Навести на код'}});
-      skazat('web_app_open_scan_qr_popup',{text:'Наведи на код на экране Мака'})}})}
+/* Код берём камерой Telegram или со снимка из галереи. Снимок разбирает сама страница, он никуда не уходит. */
+function ekran(slovo){return new Promise(da=>{const b=el('button',{type:'button',className:'glav',textContent:'Навести на код'}),v=el('button',{type:'button',className:'vtor',textContent:'Выбрать снимок кода'}),f=el('input',{type:'file',accept:'image/*',hidden:true}),o=el('p',{className:'beda',textContent:slovo||''}),s=el('section',{id:'kod'},el('h1',{textContent:'Студия'}),el('p',{textContent:'Открой на Маке окно студии, нажми вверху «Телефон» и наведи камеру на код. Это нужно один раз, пока не кончится пропуск.'}),b,v,f,el('p',{className:'melko',textContent:'Снимок с кодом потом удали: по нему студию откроет любой.'}),o);o.setAttribute('role','alert');document.body.append(s);
+    let zanyat=false;const rabota=t=>{zanyat=!!t;b.disabled=v.disabled=!!t;b.textContent=t||'Навести на код'},neTot='Это не тот код. Нужен тот, что на Маке: в окне студии нажми вверху «Телефон», потом «Показать код».';
+    const prinyat=async kod=>{const m=Y.razobrat(kod);if(!m){rabota();return o.textContent=neTot}o.textContent='';rabota('Проверяю связь');try{await Y.vetki(Y.setka(m));await steret();await sohranitKod(kod);mestno.polozhit('pochemu',null);s.remove();da(kod)}catch(e){o.textContent=slovami(e);rabota()}};
+    b.onclick=()=>{o.textContent='';if(!est)return o.textContent='Камера откроется, если зайти сюда из Telegram на телефоне.';
+      slushayut.set('qr_text_received',(_,d)=>{if(zanyat)return;if(!Y.razobrat(d.data))return o.textContent=neTot;skazat('web_app_close_scan_qr_popup');slushayut.delete('qr_text_received');prinyat(d.data)});
+      skazat('web_app_open_scan_qr_popup',{text:'Наведи на код на экране Мака'})};
+    v.onclick=()=>{o.textContent='';f.click()};
+    f.onchange=async()=>{const x=f.files[0];f.value='';if(!x||zanyat)return;o.textContent='';rabota('Ищу код на снимке');let kod='';try{kod=await naSnimke(x)}catch{rabota();return o.textContent='Этот файл не открывается как картинка. Выбери снимок экрана или фото.'}
+      if(!kod){rabota();return o.textContent='Не вижу кода на этом снимке. Нужен снимок, где код виден целиком, ровно и без бликов.'}prinyat(kod)}})}
 async function netPropuska(e){document.body.replaceChildren();mestno.polozhit('pochemu',slovami(e));await steret();location.replace('./')}
 
 async function otkryt(){let v=await vzyatKod();if(!Y.razobrat(v||''))v=await ekran(mestno.vzyat('pochemu')||'');const m=Y.razobrat(v);zapros=Y.setka(m);k=await Y.klyuch(m.klyuch);lich=await Y.klyuch(m.lichnyy);ya=m.kto;
