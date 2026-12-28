@@ -24,6 +24,7 @@ function risTemp(){const L=stil?TEMPY:[KAK,...TEMPY];if(!tempSam)temp=stil?'sred
   tempy($('#tempy'),L,temp,'radio',k=>{temp=k;tempSam=true;risTemp()});$('#oTempe').textContent=L.find(q=>q[0]===temp)[2]}
 
 /* ---------- главный экран ---------- */
+const GOLOS=/\.(m4a|mp3|wav|aac|og[ga]|opus|flac|caf|aiff?|amr|3gp|wma|qta)$/i;          /* одна запись голоса вместо съёмки */
 let syomka=null,obrazcy=[],stil=null,gruzim=0;
 const gotovo=()=>{$('#delay').disabled=!syomka||gruzim>0||!(stil||obrazcy.length||$('#ssylka').value.trim()||$('#slova').value.trim())};
 function vybrat(k){stil=k||null;document.querySelectorAll('.stil').forEach(e=>{const da=(e.dataset.kod||'')===(k||'');e.setAttribute('aria-checked',da);e.tabIndex=da?0:-1});$('#svoy').hidden=!!k;risTemp();gotovo()}
@@ -56,7 +57,8 @@ function risDom(o){Lyudi.vzyat(o.lyudi);$('#chi').textContent=Lyudi.vdvoem()?'Р
 const svezho=async()=>{try{risDom(await vzyat('/api/dom'))}catch{}};
 async function dom(){$('#dom').hidden=false;
   const o=await vzyat('/api/dom');risStili(o.stili);risDom(o);
-  mesto('#syomka',false,(r,f)=>{syomka=r&&r[0].nomer;const v=$('#syomka video');v.hidden=!r;if(r)v.src=URL.createObjectURL(f[0])+'#t=0.5';if(r)v.onloadedmetadata=()=>melko(v);gotovo()});
+  mesto('#syomka',false,(r,f)=>{syomka=r&&r[0].nomer;const v=$('#syomka video'),golos=()=>{v.hidden=true;$('#syomka i').textContent=`Запись голоса, ${$('#syomka i').textContent}`};v.hidden=!r;$('#oGolose').hidden=!!r;v.onloadedmetadata=null;if(r&&GOLOS.test(f[0].name))golos();else if(r){v.src=URL.createObjectURL(f[0])+'#t=0.5';v.onloadedmetadata=()=>v.videoWidth?melko(v):golos()}gotovo()});
+  if(Svyaz.telefon)$('#oGolose').append(' Запись из «Диктофона» сначала сохрани в «Файлы».');
   mesto('#obrazec',true,r=>{obrazcy=r?r.map(q=>q.nomer):[];gotovo()});
   $('#dom').classList.toggle('est',!!o.roliki.length);const forma=da=>{$('#dom').classList.toggle('novyy',da);scrollTo(0,0)};$('#otkryt').onclick=()=>forma(true);$('#svernut').onclick=()=>forma(false);
   $('#iskat').oninput=()=>risPolku();$('#poryadok').onclick=()=>{starye=!starye;risPolku()};
@@ -108,7 +110,7 @@ function oTempe(gotov){const d=el('div'),m=el('div','tempy'),p=el('p','tiho'),b=
 const oMuzyke=()=>{const d=el('div','ryad'),n=el('input'),l=el('label','chislo');n.type='number';n.step=500;n.max=10000;n.min=H.potolok+100;n.value=Math.min(10000,H.potolok+1000);n.setAttribute('aria-label','Новый потолок токенов');l.append('Потолок сейчас '+H.potolok+', поднять до ',n);
   d.append(l,knopka('Поднять и продолжить','vtor',b=>komanda('potolok','',b,+n.value)),knopka('Собрать без музыки','vtor',b=>komanda('bez_zvuka','',b)));return d};
 const stol=()=>{const d=el('div','stol'),i=el('img');i.alt='Что сейчас на столе у художника';i.dataset.v=H.zhivoy_list;Svyaz.vid(i,`/zhivoy_list?p=${KOD}&v=${H.zhivoy_list}`);d.append(i,el('p','','Что сейчас на столе. Это ещё не показ, рисунок меняется.'));return d};
-const podDelom=()=>{const sh=H.shagi.find(q=>q.kod===H.shag),idet=H.nachat?H.seychas-H.nachat:0;return`${H.delo?'Claude '+H.delo+'. ':''}Прошло ${minut(idet)}${sh?.minut?`, обычно около ${sh.minut} мин`:''}. Страницу можно закрыть.`};
+const podDelom=()=>{if(H.sostoyanie==='ochered')return'Ролики делаются по одному. Этот начнётся сам, страницу можно закрыть.';const sh=H.shagi.find(q=>q.kod===H.shag),idet=H.nachat?H.seychas-H.nachat:0;return`${H.delo?'Claude '+H.delo+'. ':''}Прошло ${minut(idet)}${sh?.minut?`, обычно около ${sh.minut} мин`:''}. Страницу можно закрыть.`};
 const shagSlovo=q=>q.kod==='soglasie'?(H.shag==='soglasie'&&H.zhdut?.length?'План готов, просьба ждёт запуска':Lyudi.svoy(H)?q.imya:'План смотрит '+Lyudi.imya(H.kto)):Lyudi.svoy(H)?q.imya:q.imya.replace(' тебя ',' человека ');
 function risHod(){document.title=(H.imya||'Новый ролик')+' · Ролики';$('#imya').textContent=H.imya||'Новый ролик';$('#pro').textContent=[Lyudi.vdvoem()&&`Ролик ${Lyudi.svoy(H)?'твой':Lyudi.imya(H.kto,'rod')}.`,H.o_chem,`Стиль: ${H.stil}${H.pravka?`, правка «${H.pravka}»`:''}.`,H.temp.svoy&&`Темп: ${TEMPY.find(q=>q[0]===H.temp.svoy)[1].toLowerCase()}.`].filter(Boolean).join(' ');
   $('#shagi').replaceChildren(...H.shagi.map(q=>el('li',H.sostoyanie==='gotov'||H.sdelano[q.kod]&&q.kod!==H.shag?'bylo':q.kod===H.shag?'idet':'',shagSlovo(q))));

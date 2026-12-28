@@ -2,7 +2,7 @@
    Мак кладёт в закрытый ящик картину студии: списки, планы, картинки, лёгкие видео. Телефон читает её сам, даже когда Мак выключен. Просьбы уходят в тот же ящик и ждут там Мака.
    Всё зашифровано. Код с экрана Мака (пропуск и ключи) лежит на телефоне: в памяти студии внутри Telegram и в его защищённом хранилище. Картина закрыта общим ключом, просьбы этого телефона его личным.
    Мак отключил этот телефон: пропуск перестаёт действовать, и страница стирает код и всё скачанное. */
-import*as Y from'./yashchik.js?v=b7eca7b0';import{naSnimke}from'./kod.js?v=b7eca7b0';
+import*as Y from'./yashchik.js?v=6adf2ee1';import{naSnimke}from'./kod.js?v=6adf2ee1';
 const $=s=>document.querySelector(s),el=(t,o={},...d)=>{const e=Object.assign(document.createElement(t),o);e.append(...d);return e},est=globalThis.TelegramWebviewProxy;
 /* ---------- разговор с Telegram ---------- */
 const slushayut=new Map,skazat=(chto,d={})=>{try{est?.postEvent(chto,JSON.stringify(d))}catch{}};
@@ -88,13 +88,13 @@ async function vid(e,put,{malo,hod}={}){if(e.alt&&!e.src){e.dataset.alt=e.alt;e.
     try{const a=await url(f,hod);if(e.nomerVida===moy){hod?.('');e.src=a;if(e.dataset.alt)e.alt=e.dataset.alt}return}catch(x){if(++raz>3){hod?.('Видео не загрузилось. Открой страницу ещё раз.');return}await Y.spat(2000*raz)}}}
 
 /* ---------- съёмка и образец ---------- */
-const VIDEO=/\.(mp4|mov|m4v|webm|mkv)$/i,KART=/\.(jpe?g|png|webp|hei[cf])$/i;
+const VIDEO=/\.(mp4|mov|m4v|webm|mkv)$/i,KART=/\.(jpe?g|png|webp|hei[cf])$/i,GOLOS=/\.(m4a|mp3|wav|aac|og[ga]|opus|flac|caf|aiff?|amr|3gp|wma|qta)$/i;
 const dlina=f=>new Promise(da=>{const v=document.createElement('video'),u=URL.createObjectURL(f),t=setTimeout(()=>da(0),6000);v.preload='metadata';v.muted=true;v.playsInline=true;v.onloadedmetadata=()=>{clearTimeout(t);da(Number.isFinite(v.duration)?v.duration:0);URL.revokeObjectURL(u)};v.onerror=()=>{clearTimeout(t);da(0)};v.src=u});
 const heks=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');
 /* Что уже дошло до ящика, но в ролик ещё не взято. Мак хранит такое сутки: закрыли студию до «Сделать план», второй раз то же видео не отправляем. */
 const uzhe=()=>(mestno.vzyat('uzhe')||[]).filter(x=>Date.now()-x.kogda<72e6);
-async function fayl(f,vid,hod){await gotova;if(!(VIDEO.test(f.name)||vid==='obrazec'&&KART.test(f.name)))throw Error(vid==='syomka'?'нужно видео: mp4 или mov':'подойдёт видео или картинка');
-  const dl=VIDEO.test(f.name)?await dlina(f):0;if(vid==='syomka'&&dl&&!(dl>=3&&dl<=600))throw Error('съёмка должна быть от 3 секунд до 10 минут');
+async function fayl(f,vid,hod){await gotova;const golos=vid==='syomka'&&GOLOS.test(f.name);if(!(VIDEO.test(f.name)||golos||vid==='obrazec'&&KART.test(f.name)))throw Error(vid==='syomka'?'нужно видео или запись голоса: mp4, mov, m4a, mp3, wav':'подойдёт видео или картинка');
+  const dl=VIDEO.test(f.name)||golos?await dlina(f):0;if(vid==='syomka'&&dl&&!(dl>=3&&dl<=600))throw Error((golos?'запись':'съёмка')+' должна быть от 3 секунд до 10 минут');
   /* имя у одного и того же видео айфон каждый раз даёт новое, поэтому узнаём его по размеру и началу */
   const znak=await heks(await f.slice(0,65536).arrayBuffer()),kl='fayl',bylo=mestno.vzyat(kl),pamyat={x:bylo?.znak===vid+f.size+znak?bylo:null,vzyat(){return this.x},polozhit(x){this.x=x;mestno.polozhit(kl,{...x,znak:vid+f.size+znak})}};
   const est=uzhe().find(x=>x.znak===vid+f.size+znak);if(est){hod(1);return{gotov:true,nomer:est.nomer,imya:f.name,dlina:dl}}gruzim=true;uberech(true);

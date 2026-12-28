@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://api.github.com; img-src blob:; media-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><meta name="color-scheme" content="dark">
 <title>Ролики</title>
-<link rel="stylesheet" href="dom.css?v=b7eca7b0">
+<link rel="stylesheet" href="dom.css?v=6adf2ee1">
 </head>
 <body>
 <header id="shapka"><a href="./" id="domoy">Ролики</a><span id="claude" role="status"></span></header>
@@ -13,9 +13,10 @@
   <button id="otkryt" type="button" class="glav">Новый ролик</button>
   <form id="novyy" class="panel" novalidate>
     <div class="verh"><h1>Новый ролик</h1><button id="svernut" type="button">Свернуть</button></div>
-    <label id="syomka" class="polozhi"><input type="file" accept="video/*,.mp4,.mov,.m4v" hidden>
+    <label id="syomka" class="polozhi"><input type="file" accept="video/*,audio/*,.mp4,.mov,.m4v,.m4a,.mp3,.wav,.aac,.ogg,.oga,.opus,.flac,.caf,.amr" hidden>
       <video muted playsinline hidden></video>
-      <span class="slova"><b>Твоя съёмка</b><i>Перетащи видео сюда или нажми, чтобы выбрать</i></span><span class="polosa" hidden><u></u></span></label>
+      <span class="slova"><b>Съёмка или голос</b><i>Перетащи сюда или нажми, чтобы выбрать</i></span><span class="polosa" hidden><u></u></span></label>
+    <p id="oGolose" class="tiho">Можно прислать один голос, без видео: тогда всю картинку нарисует студия.</p>
 
     <fieldset><legend>В каком стиле</legend>
       <div id="stili" role="radiogroup" aria-label="Стиль"></div>
@@ -52,5 +53,5 @@
   <section id="seychas"></section>
 </main>
 <p id="beda" role="alert" hidden></p>
-<script type="module" src="svyaz.js?v=b7eca7b0"></script><script defer src="obshchee.js?v=b7eca7b0"></script><script type="module" src="dom.js?v=b7eca7b0"></script>
+<script type="module" src="svyaz.js?v=6adf2ee1"></script><script defer src="obshchee.js?v=6adf2ee1"></script><script type="module" src="dom.js?v=6adf2ee1"></script>
 </body></html>

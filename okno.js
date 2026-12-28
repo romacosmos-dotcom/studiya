@@ -14,7 +14,7 @@ const slovoV=t=>{let n=-1;P.slova.forEach((s,i)=>{if(s[0]<=t+.02)n=i});return n}
 const vremya=()=>zhdem??rolik.currentTime;
 function kSekunde(t){t=Math.min(Math.max(t,0),D-.034);zhdem=t;rolik.currentTime=t;syncSyr(t,true);pokaz(t)}
 rolik.addEventListener('seeked',()=>{zhdem=null});
-function syncSyr(t,tochno){const c=Math.min(t,P.konec_ishodnika);
+function syncSyr(t,tochno){if(P.golos)return;const c=Math.min(t,P.konec_ishodnika);
   if(tochno||Math.abs(syr.currentTime-c)>.12)syr.currentTime=c;
   if(t>=P.konec_ishodnika)syr.pause();else if(!rolik.paused&&syr.paused)syr.play().catch(()=>{});}
 
@@ -151,7 +151,8 @@ async function zagruzit(t){
     const v=$('#vybor'),dvoe=x=>P.proekty.filter(q=>q.imya===x.imya).length>1;v.replaceChildren(...P.proekty.map(x=>{const o=el('option','',!x.metka?x.imya:dvoe(x)?`${x.metka} · ${x.imya}`:`${x.imya} · ${x.metka}`);o.value=x.kod;o.selected=x.kod===P.kod;return o}));
     v.hidden=P.proekty.length<2;$('#imya').classList.toggle('skryt',!v.hidden);v.onchange=()=>Svyaz.pereyti('/?p='+encodeURIComponent(v.value))}
   if(novyy){  /* у каждой версии может быть своя длина, слова и съёмка */
-    const chto=$('#chto'),put=`/video/ishodnik?p=${P.kod}`,imya=P.podpis_ishodnika||'Исходник';chto.textContent=imya;if(!Svyaz.telefon)syr.src=put+'&'+P.metka;
+    const chto=$('#chto'),put=`/video/ishodnik?p=${P.kod}`,imya=P.podpis_ishodnika||'Исходник';chto.textContent=imya;chto.parentNode.hidden=!!P.golos;          /* ролик по одной записи голоса: съёмки нет, показывать нечего */
+    if(P.golos);else if(!Svyaz.telefon)syr.src=put+'&'+P.metka;
     else if(!syr.src&&!P.net.includes('исходник')){chto.textContent='Показать съёмку';chto.parentNode.onclick=()=>{chto.parentNode.onclick=null;Svyaz.vid(syr,put,{hod:x=>{chto.textContent=x||imya}})}}
     $('#slova').replaceChildren();tekSlovo=-1;P.slova.forEach(s=>{const b=el('button','',s[1]);b.type='button';b.onclick=()=>kSekunde(s[0]);$('#slova').append(b,' ')});
     $('#vyrezano').textContent=(P.vyrezano.length?'Вырезано: '+P.vyrezano.join(', ')+'.':'Внутри этого куска ничего не вырезано.')+(P.o_syomke?' '+P.o_syomke:'');
